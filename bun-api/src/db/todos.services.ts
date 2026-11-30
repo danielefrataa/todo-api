@@ -7,30 +7,54 @@ import {
 } from "./todos.repository"
 import type { TodoData, UpdateTodoData } from "./todos.types"
 
-
-
-export function listTodos() { 
-    return getTodosRepo()
+function json<T>(data: T, status?: number) { 
+    return Response.json(data, { status })
 }
 
-export function getTodo(todoId: number) { 
-    return getTodosById(todoId)
+function error(error: string, status: number =  400){ 
+    return Response.json({ error }, { status })
 }
 
-export function insertTodo(todo: TodoData)  {
-    if (!todo.title || !todo.content)  {
-        return Response.json (
-            { message: "title and body is empty" },
-            { status: 400}
-        )
+export async function listTodos() { 
+    const todos = await getTodosRepo(); 
+    return json(todos)
+}
+
+export async function getTodo(todoId: number) { 
+    const todo = await getTodosById(todoId)
+    if (!todo) {
+        return Response.json({ message: "Todo not found" }, { status: 404 });
     }
-return createTodos(todo);
+    return json(todo)
 }
 
-export function changeTodo(todoId: number, todoData: UpdateTodoData) { 
-    return updateTodos(todoId, todoData)
+export async function insertTodo(req: Request)  {
+    const body = await req.json() as TodoData
+    if (!todo.title || !todo.content)  {
+        return error ("title and description can't be empty")
+    }
+    const newTodo = await createTodos(todo)
+    return json (newTodo, 201)
+}
+
+export async function changeTodo(todoId: number, todoData: UpdateTodoData) { 
+    const todo = await getTodosById(todoId);
+    if (!todo) {
+        return error("Todo is not found", 404);
+    }
+    const updateTodo = await updateTodos(todoId,todoData)
+    return json (updateTodo)
 }
 
 export function removeTodo(todoId: number) { 
+    const todo = 
+      if (!Number.isInteger(todoId)) {
+          return error({ message: "Invalid id" }, { status: 400 });
+        }
+
+        const deleted = await removeTodo(todoId);
+        if (!deleted) {
+          return Response.json({ message: "Todo not found" }, { status: 404 });
+        }
     return deleteTodos(todoId)
 }
